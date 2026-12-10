@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shield" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#0E3A6D"/>
+      <stop offset="100%" stop-color="#081F3D"/>
+    </linearGradient>
+    <linearGradient id="cross" x1="20" y1="18" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#081F3D"/>
+  <path d="M32 7L52 14V30.5C52 43.2 43.5 52.3 32 57C20.5 52.3 12 43.2 12 30.5V14L32 7Z" fill="url(#shield)" stroke="#38BDF8" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M18 34.5C22.5 40.5 41.5 40.5 46 34.5" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="28" y="18.5" width="8" height="24" rx="2.2" fill="url(#cross)"/>
+  <rect x="20" y="26.5" width="24" height="8" rx="2.2" fill="url(#cross)"/>
+  <rect x="29.8" y="28.3" width="4.4" height="4.4" rx="1" fill="#0284C7"/>
+</svg>

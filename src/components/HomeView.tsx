@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
   Package,
@@ -6,20 +6,38 @@ import {
   Truck,
   Globe,
   MessageSquare,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   Headset,
+  ShoppingCart,
+  Check,
+  ClipboardList,
+  CreditCard,
   type LucideIcon,
 } from 'lucide-react';
-import { CATEGORIES, BRAND_INFO, type CategoryId } from '../data/catalog';
+import {
+  CATEGORIES,
+  BRAND_INFO,
+  PRODUCTS,
+  formatCurrencyPrice,
+  type CategoryId,
+  type CurrencyCode,
+  type PackOption,
+  type Product,
+} from '../data/catalog';
 import { CategoryIcon } from './CategoryIcon';
 import { Testimonials } from './Testimonials';
 import type { PageView } from './Navbar';
+import type { CartItem } from './ProductsView';
 
 interface HomeViewProps {
   onSelectCategory: (categoryId: CategoryId) => void;
   onNavigate: (page: PageView) => void;
   onOpenCart: () => void;
+  cart: CartItem[];
+  onAddToCart: (product: Product, pack: PackOption) => void;
+  currency: CurrencyCode;
 }
 
 const TRUST_METRICS = [
@@ -117,11 +135,113 @@ const WHY_CHOOSE_ITEMS = [
   },
 ];
 
+const BEST_SELLER_NAMES = [
+  'Cenforce 100mg',
+  'Vidalista 20mg',
+  'Modalert 200mg',
+  'Nervigesic 300mg',
+  'Iverheal 12mg',
+  'Ozempic 1mg',
+  'Mounjaro 2.5mg Kwikpen',
+  'Rybelsus 14mg',
+];
+
+const HOW_TO_ORDER_STEPS: {
+  step: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  iconStyle: string;
+}[] = [
+  {
+    step: '01',
+    title: 'Select Products & Build Quote',
+    description:
+      'Browse our 378+ genuine export medicines, add items to your cart, and choose your destination country.',
+    icon: ClipboardList,
+    iconStyle: 'bg-sky-50 text-[#0284C7] border-sky-200',
+  },
+  {
+    step: '02',
+    title: 'Confirm on WhatsApp or Telegram',
+    description:
+      'Send your itemized quote directly to +91 8010814430 or @dkmedimart for instant stock & shipping confirmation.',
+    icon: MessageCircle,
+    iconStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
+  {
+    step: '03',
+    title: 'Complete Secure Payment',
+    description:
+      'Settle safely via Wise, Remitly, Bank Transfer, Revolut, Western Union, MoneyGram, or Crypto.',
+    icon: CreditCard,
+    iconStyle: 'bg-amber-50 text-amber-700 border-amber-200',
+  },
+  {
+    step: '04',
+    title: 'Same-Day Dispatch & Tracking',
+    description:
+      'Orders ship the same day payment clears in discreet export packing with live courier tracking.',
+    icon: Truck,
+    iconStyle: 'bg-blue-50 text-blue-700 border-blue-200',
+  },
+];
+
+function buildQuickWhatsAppUrl(product: Product): string {
+  const priceLine = `$${product.unitPrice.toFixed(2)} ${product.unitLabel}${
+    product.perPillPrice !== undefined
+      ? ` ($${product.perPillPrice.toFixed(2)} per pill)`
+      : ''
+  }`;
+  const message = [
+    `Hello ${BRAND_INFO.name}, I am interested in:`,
+    `${product.name} (${product.manufacturer}, ${product.packaging}) — ${priceLine}.`,
+    `Please share availability and order steps.`,
+  ].join('\n');
+  return `${BRAND_INFO.whatsappUrl}?text=${encodeURIComponent(message)}`;
+}
+
 export const HomeView: React.FC<HomeViewProps> = ({
   onSelectCategory,
   onNavigate,
   onOpenCart,
+  cart,
+  onAddToCart,
+  currency,
 }) => {
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current !== null) {
+        window.clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
+
+  const bestSellers = useMemo(() => {
+    const byName = new Map(PRODUCTS.map((p) => [p.name, p]));
+    return BEST_SELLER_NAMES.map((name) => byName.get(name)).filter(
+      (item): item is Product => Boolean(item)
+    );
+  }, []);
+
+  const handleAnimatedAddToCart = (product: Product) => {
+    onAddToCart(product, product.packs[0]);
+    setRecentlyAddedId(product.id);
+    if (addedTimerRef.current !== null) {
+      window.clearTimeout(addedTimerRef.current);
+    }
+    addedTimerRef.current = window.setTimeout(() => {
+      setRecentlyAddedId(null);
+    }, 1400);
+  };
+
+  const getProductCartQty = (product: Product) => {
+    const key = `${product.id}::${product.packs[0].label}`;
+    return cart.find((item) => item.key === key)?.quantity ?? 0;
+  };
   return (
     <div>
       {/* Hero Section */}
@@ -246,8 +366,116 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
+      {/* Best-Selling Products Section */}
+      <section aria-labelledby="best-sellers-heading" className="bg-[#F8FAFC] py-16 sm:py-20 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <h2
+                id="best-sellers-heading"
+                className="text-2xl sm:text-3xl font-bold text-[#0B2545] tracking-tight"
+              >
+                Best-Selling Products
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-slate-600">
+                Most-ordered export formulations ready for same-day worldwide dispatch.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('products')}
+              className="text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] whitespace-nowrap self-start sm:self-auto transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] rounded"
+            >
+              View All {PRODUCTS.length} Products →
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {bestSellers.map((product) => {
+              const justAdded = recentlyAddedId === product.id;
+              const qtyInCart = getProductCartQty(product);
+              return (
+                <article
+                  key={product.id}
+                  className="bg-white rounded-xl border border-slate-200 hover:border-[#0284C7]/45 hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all duration-150"
+                >
+                  <div>
+                    <div className="text-[11px] font-medium text-slate-500">
+                      {product.categoryName} · {product.manufacturer}
+                    </div>
+                    <h3 className="mt-1 text-sm sm:text-base font-bold text-[#0B2545] leading-snug">
+                      {product.name}
+                    </h3>
+                    <div className="mt-1 text-xs text-slate-500">
+                      {product.generic} · <span className="text-slate-700 font-medium">{product.packaging}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-end justify-between gap-2 mb-3 rounded-lg bg-slate-50/90 border border-slate-100 px-3 py-2">
+                      <div>
+                        <div className="text-base sm:text-lg font-bold text-[#0284C7] font-mono tabular-nums leading-tight">
+                          {formatCurrencyPrice(product.unitPrice, currency)}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {product.unitLabel}
+                        </div>
+                      </div>
+                      {product.perPillPrice !== undefined && (
+                        <div className="text-right">
+                          <div className="text-xs font-bold text-[#0B2545] font-mono tabular-nums leading-tight">
+                            {formatCurrencyPrice(product.perPillPrice, currency)}
+                          </div>
+                          <div className="text-[11px] text-slate-500">per pill</div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={buildQuickWhatsAppUrl(product)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold whitespace-nowrap transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>WhatsApp</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleAnimatedAddToCart(product)}
+                        className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                          justAdded
+                            ? 'bg-[#16A34A] text-white ring-2 ring-emerald-500/30'
+                            : 'bg-[#0284C7] hover:bg-[#0369A1] text-white'
+                        }`}
+                      >
+                        {justAdded ? (
+                          <>
+                            <Check
+                              className="w-3.5 h-3.5 shrink-0 animate-[cartPop_280ms_ease-out]"
+                              aria-hidden="true"
+                            />
+                            <span>Added{qtyInCart > 1 ? ` (${qtyInCart})` : '!'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingCart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{qtyInCart > 0 ? `In Cart (${qtyInCart})` : 'Add to Cart'}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Product Categories Grid */}
-      <section className="bg-[#F8FAFC] py-16 sm:py-20 border-b border-slate-200/80">
+      <section className="bg-white py-16 sm:py-20 border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0B2545] tracking-tight">
@@ -264,7 +492,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 key={category.id}
                 type="button"
                 onClick={() => onSelectCategory(category.id)}
-                className="group text-left bg-white rounded-xl border border-slate-200 hover:border-[#0284C7] p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
+                className="group text-left bg-[#F8FAFC] hover:bg-white rounded-xl border border-slate-200 hover:border-[#0284C7] p-5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
               >
                 <div className="mb-3.5">
                   <CategoryIcon id={category.id} className="w-7 h-7" />
@@ -277,6 +505,61 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </p>
               </button>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How to Order 4-Step Process */}
+      <section aria-labelledby="how-to-order-heading" className="bg-[#F8FAFC] py-16 sm:py-20 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <h2
+                id="how-to-order-heading"
+                className="text-2xl sm:text-3xl font-bold text-[#0B2545] tracking-tight"
+              >
+                How to Order
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-slate-600">
+                Simple 4-step international ordering process — from quote to doorstep delivery.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="px-5 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-semibold whitespace-nowrap self-start sm:self-auto transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
+            >
+              Start Your Quote →
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {HOW_TO_ORDER_STEPS.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col"
+                >
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span
+                      className={`w-10 h-10 rounded-xl border inline-flex items-center justify-center ${item.iconStyle}`}
+                    >
+                      <IconComponent className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-mono font-bold text-slate-400 tabular-nums">
+                      Step {item.step}
+                    </span>
+                  </div>
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B2545] leading-snug">
+                    {item.step}. {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

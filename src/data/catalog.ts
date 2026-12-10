@@ -647,10 +647,51 @@ function inferForm(pack: string): string {
   return 'Tablets / Strip';
 }
 
+const PILL_PRICE_MULTIPLIER = 3;
+const NON_PILL_PRICE_MULTIPLIER = 2;
+
+function isPillProduct(pack: string): boolean {
+  const lower = pack.toLowerCase();
+  if (
+    lower.includes('sachet') ||
+    lower.includes('jelly') ||
+    lower.includes('tube') ||
+    lower.includes('ml') ||
+    lower.includes('vial') ||
+    lower.includes('ampoule') ||
+    lower.includes('pen') ||
+    lower.includes('inj') ||
+    lower.includes('dose')
+  ) {
+    return false;
+  }
+  return (
+    lower.includes('strip') ||
+    lower.includes('tabs') ||
+    lower.includes('per bottle') ||
+    /1x\d+\s*bottle/i.test(lower)
+  );
+}
+
+function inferPillCount(pack: string): number | null {
+  if (!isPillProduct(pack)) return null;
+  const match = pack.match(/1x(\d+)|(\d+)\s*(?:per|tabs)/i);
+  const count = match ? Number(match[1] || match[2]) : NaN;
+  return Number.isFinite(count) && count > 0 ? count : null;
+}
+
 export const PRODUCTS: Product[] = RAW_PRODUCTS.map((item, idx) => {
-  const unitPrice = round2(item.basePrice * 4);
+  const multiplier = isPillProduct(item.pack)
+    ? PILL_PRICE_MULTIPLIER
+    : NON_PILL_PRICE_MULTIPLIER;
+  const unitPrice = round2(item.basePrice * multiplier);
+  const pillCount = inferPillCount(item.pack);
   const perPillPrice =
-    item.basePill !== undefined ? round2(item.basePill * 4) : undefined;
+    item.basePill !== undefined
+      ? pillCount !== null
+        ? round2(unitPrice / pillCount)
+        : round2(item.basePill * multiplier)
+      : undefined;
   const categoryName = CATEGORY_MAP.get(item.cat) ?? 'Pharmaceutical';
   return {
     id: `${slugify(item.name)}-${slugify(item.brand)}-${idx + 1}`,

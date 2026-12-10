@@ -1,6 +1,7 @@
 import React from 'react';
 import { BRAND_INFO } from '../data/catalog';
 import type { PageView } from './Navbar';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   onNavigate: (page: PageView) => void;
@@ -19,8 +20,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCart }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Col 1: Brand Summary */}
           <div>
-            <div className="text-base font-bold text-white tracking-tight mb-3">
-              {BRAND_INFO.name}
+            <div className="inline-flex items-center gap-2.5 text-base font-bold text-white tracking-tight mb-3">
+              <BrandLogo className="w-7 h-7 shrink-0" />
+              <span>
+                <span className="font-extrabold">DK</span>{' '}
+                <span className="font-semibold text-sky-200/90">MEDIMART</span>
+              </span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
               Trusted pharmaceutical export company with over {BRAND_INFO.experienceYears} years of experience, supplying genuine medications worldwide.

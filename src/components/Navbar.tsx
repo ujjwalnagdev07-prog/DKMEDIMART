@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ShoppingCart, Menu, X, Search } from 'lucide-react';
 import type { CurrencyCode } from '../data/catalog';
+import { BrandLogo } from './BrandLogo';
 
 export type PageView = 'home' | 'products' | 'shipping' | 'reshipment' | 'faq' | 'contact' | 'quote';
 
@@ -77,10 +78,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="text-lg sm:text-xl tracking-tight text-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded"
+          className="inline-flex items-center gap-2.5 text-lg sm:text-xl tracking-tight text-white whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded"
         >
-          <span className="font-bold">DK</span>{' '}
-          <span className="font-medium text-sky-200/80">MEDIMART</span>
+          <BrandLogo className="w-8 h-8 shrink-0" />
+          <span>
+            <span className="font-extrabold">DK</span>{' '}
+            <span className="font-semibold text-sky-200/90">MEDIMART</span>
+          </span>
         </button>
 
         {/* Zone 2: Navigation Links */}

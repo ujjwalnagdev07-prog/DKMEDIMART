@@ -8,6 +8,7 @@ import {
   FileText,
   Package,
   ShoppingCart,
+  ArrowUpDown,
 } from 'lucide-react';
 import {
   BRAND_INFO,
@@ -106,6 +107,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 }) => {
   const [activeProductModal, setActiveProductModal] = useState<Product | null>(null);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'name-asc'>('default');
   const addedTimerRef = useRef<number | null>(null);
   const currencyOptions: CurrencyCode[] = ['USD', 'EUR', 'GBP'];
 
@@ -143,7 +145,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((product) => {
+    const matched = PRODUCTS.filter((product) => {
       const matchesCat =
         selectedCategory === 'all' || product.categoryId === selectedCategory;
       if (!matchesCat) return false;
@@ -154,7 +156,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         product.manufacturer.toLowerCase().includes(q)
       );
     });
-  }, [selectedCategory, searchQuery]);
+    if (sortBy === 'price-asc') {
+      return [...matched].sort((a, b) => a.unitPrice - b.unitPrice);
+    }
+    if (sortBy === 'price-desc') {
+      return [...matched].sort((a, b) => b.unitPrice - a.unitPrice);
+    }
+    if (sortBy === 'name-asc') {
+      return [...matched].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return matched;
+  }, [selectedCategory, searchQuery, sortBy]);
 
   return (
     <div className="bg-[#F8FAFC] min-h-[calc(100vh-16rem)]">
@@ -210,6 +222,27 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               )}
             </div>
             <div className="flex items-center gap-3 flex-wrap justify-between sm:justify-end">
+              <div className="relative inline-flex items-center">
+                <ArrowUpDown
+                  className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <select
+                  value={sortBy}
+                  onChange={(e) =>
+                    setSortBy(
+                      e.target.value as 'default' | 'price-asc' | 'price-desc' | 'name-asc'
+                    )
+                  }
+                  aria-label="Sort products"
+                  className="pl-8 pr-7 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[#0B2545] focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/20"
+                >
+                  <option value="default">Sort: Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name-asc">Name: A to Z</option>
+                </select>
+              </div>
               <div
                 className="inline-flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5"
                 role="group"
@@ -348,7 +381,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                 </div>
 
                 <div>
-                  {/* 4x Pricing Row */}
+                  {/* Export Pricing Row */}
                   <div className="flex items-end justify-between gap-2 mb-3.5 rounded-lg bg-slate-50/90 border border-slate-100 px-3 py-2.5">
                     <div>
                       <div className="text-base sm:text-lg font-bold text-[#0284C7] font-mono tabular-nums leading-tight">
