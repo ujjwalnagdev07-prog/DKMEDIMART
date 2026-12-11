@@ -34,3 +34,139 @@
     transform: scale(1);
   }
 }
+
+@keyframes heroFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(38px, -22px, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes heroFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-42px, 24px, 0) scale(1.12);
+    opacity: 0.9;
+  }
+}
+
+@keyframes routeFlow {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.18;
+  }
+}
+
+.animate-hero-float-a {
+  animation: heroFloatA 15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-hero-float-b {
+  animation: heroFloatB 19s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-route-flow {
+  stroke-dasharray: 12 18;
+  animation: routeFlow 14s linear infinite;
+}
+
+.animate-route-flow-slow {
+  stroke-dasharray: 10 22;
+  animation: routeFlow 20s linear infinite reverse;
+}
+
+@keyframes globeCameraZoom {
+  0% {
+    transform: scale(1.26) translate3d(0, 1.5%, 0);
+  }
+  50% {
+    transform: scale(1.03) translate3d(0, -1%, 0);
+  }
+  100% {
+    transform: scale(1.26) translate3d(0, 1.5%, 0);
+  }
+}
+
+@keyframes exportBeamShoot {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  58% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@keyframes hubRipple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.animate-globe-camera {
+  animation: globeCameraZoom 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-export-beam {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: exportBeamShoot 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-hub-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hubRipple 3.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-float-a,
+  .animate-hero-float-b,
+  .animate-route-flow,
+  .animate-route-flow-slow,
+  .animate-globe-camera,
+  .animate-export-beam,
+  .animate-hub-ripple {
+    animation: none;
+  }
+  .animate-export-beam {
+    stroke-dashoffset: 0;
+    opacity: 0.55;
+  }
+}
+
+

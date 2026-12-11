@@ -28,6 +28,7 @@ import {
 } from '../data/catalog';
 import { CategoryIcon } from './CategoryIcon';
 import { Testimonials } from './Testimonials';
+import { GlobalExportBackdrop } from './GlobalExportBackdrop';
 import type { PageView } from './Navbar';
 import type { CartItem } from './ProductsView';
 
@@ -245,19 +246,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#081F3D] via-[#0B2545] to-[#0E2D54] text-white">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(2,132,199,0.22),_transparent_65%)]"
-          aria-hidden="true"
-        />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+      <section className="relative overflow-hidden bg-[#071A34] text-white">
+        <GlobalExportBackdrop />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 lg:py-32 text-center">
           <h1
-            className="font-bold tracking-tight text-white mx-auto max-w-3xl text-balance leading-[1.15]"
+            className="font-bold tracking-tight text-white mx-auto max-w-3xl text-balance leading-[1.15] drop-shadow-[0_2px_14px_rgba(7,26,52,0.8)]"
             style={{ fontSize: 'clamp(2rem, 4vw, 3.15rem)' }}
           >
             Trusted Pharmaceutical Exporter Delivering Worldwide Since 2009
           </h1>
-          <p className="mt-5 text-base sm:text-lg text-slate-300 max-w-xl mx-auto leading-relaxed">
+          <p className="mt-5 text-base sm:text-lg text-slate-100 max-w-xl mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(7,26,52,0.85)]">
             Genuine medications, specialised packing, and reliable global shipping — trusted by thousands of customers across the USA, UK, Australia, and beyond.
           </p>
 
@@ -608,11 +606,33 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <Testimonials />
 
       {/* Ready to Place Your Order? CTA Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#081F3D] via-[#0B2545] to-[#0D3363] text-white py-14 sm:py-16 border-t border-white/10">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#071A34] via-[#0B2545] to-[#0D3363] text-white py-14 sm:py-16 border-t border-white/10">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(2,132,199,0.22),_transparent_60%)]"
+          className="pointer-events-none absolute inset-0 opacity-15 [background-image:radial-gradient(rgba(186,230,253,0.45)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"
           aria-hidden="true"
         />
+        <div
+          className="pointer-events-none absolute -left-24 -top-24 w-80 h-80 rounded-full bg-[#0284C7]/25 blur-3xl animate-hero-float-a"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -right-20 -bottom-24 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl animate-hero-float-b"
+          aria-hidden="true"
+        />
+        <svg
+          className="pointer-events-none absolute inset-0 w-full h-full opacity-45"
+          viewBox="0 0 1200 260"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <path
+            d="M-40 210 Q 420 40 820 155 T 1240 60"
+            stroke="#38BDF8"
+            strokeWidth="1.2"
+            className="animate-route-flow-slow"
+          />
+        </svg>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Ready to Place Your Order?
